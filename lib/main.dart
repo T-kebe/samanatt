@@ -1,0 +1,32 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'theme/app_theme.dart';
+import 'providers/tontine_provider.dart';
+import 'screens/home_screen.dart';
+
+void main() {
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => TontineProvider(),
+      child: const SamaNattApp(),
+    ),
+  );
+}
+
+class SamaNattApp extends StatelessWidget {
+  const SamaNattApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDarkMode = context.watch<TontineProvider>().isDarkMode;
+
+    return MaterialApp(
+      title: 'SamaNatt',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      home: const HomeScreen(),
+    );
+  }
+}
