@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+
 import '../models/participation.dart';
 import '../providers/tontine_provider.dart';
 import '../theme/app_colors.dart';
@@ -116,11 +118,22 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
     }
 
     final provider = context.read<TontineProvider>();
+    final utilisateurId = provider.utilisateurConnecte?.id;
+    if (utilisateurId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Session expirée. Veuillez vous reconnecter.'),
+          backgroundColor: AppColors.terreCuite,
+        ),
+      );
+      return;
+    }
+
     final payload = {
       'nomTontine': _nomTontineCtrl.text.trim(),
       'montantCotisation': double.parse(_montantCtrl.text.trim()),
       'frequence': _frequence,
-      'utilisateurId': provider.utilisateurConnecte?.id ?? 1,
+      'utilisateurId': utilisateurId,
       'membres': _participations.map((p) => p.toJson()).toList(),
     };
 
@@ -142,10 +155,12 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
       );
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TontineProvider>();
-    final double montantUnitaire = double.tryParse(_montantCtrl.text.trim()) ?? 0;
+    final double montantUnitaire =
+        double.tryParse(_montantCtrl.text.trim()) ?? 0;
     final double cagnotteEstimee = montantUnitaire * _participations.length;
 
     return Scaffold(
@@ -195,7 +210,7 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
             ),
             const SizedBox(height: AppSizes.paddingM),
             DropdownButtonFormField<String>(
-              value: _frequence,
+              initialValue: _frequence,
               decoration: InputDecoration(
                 labelText: 'Fréquence des tours',
                 border: OutlineInputBorder(
@@ -203,8 +218,14 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
                 ),
               ),
               items: const [
-                DropdownMenuItem(value: 'JOURNALIER', child: Text('Journalière')),
-                DropdownMenuItem(value: 'HEBDOMADAIRE', child: Text('Hebdomadaire')),
+                DropdownMenuItem(
+                  value: 'JOURNALIER',
+                  child: Text('Journalière'),
+                ),
+                DropdownMenuItem(
+                  value: 'HEBDOMADAIRE',
+                  child: Text('Hebdomadaire'),
+                ),
                 DropdownMenuItem(value: 'MENSUEL', child: Text('Mensuelle')),
               ],
               onChanged: (val) => setState(() => _frequence = val ?? 'MENSUEL'),
@@ -224,7 +245,7 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
                   const Text(
                     'Cagnotte par tour',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: AppColors.white70,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -253,21 +274,23 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
             Container(
               padding: const EdgeInsets.all(AppSizes.paddingXS),
               decoration: BoxDecoration(
-                color: provider.isDarkMode ? AppColors.darkCard : AppColors.neutralBg,
+                color: provider.isDarkMode
+                    ? AppColors.darkCard
+                    : AppColors.neutralBg,
                 borderRadius: BorderRadius.circular(AppSizes.radiusM),
               ),
               child: Row(
                 children: [
                   _buildModeButton(
                     label: 'Roulette (Hasard)',
-                    icon: Icons.casino_rounded,
+                    icon: LucideIcons.dice5,
                     selected: !_isManualMode,
                     isDarkMode: provider.isDarkMode,
                     onTap: () => setState(() => _isManualMode = false),
                   ),
                   _buildModeButton(
                     label: 'Manuel / Urgence',
-                    icon: Icons.priority_high_rounded,
+                    icon: LucideIcons.triangleAlert,
                     selected: _isManualMode,
                     isDarkMode: provider.isDarkMode,
                     onTap: () => setState(() => _isManualMode = true),
@@ -296,7 +319,10 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
                       foregroundColor: AppColors.textDark,
                       elevation: 0,
                     ),
-                    icon: const Icon(Icons.casino_rounded, color: AppColors.orSoleil),
+                    icon: const Icon(
+                      LucideIcons.dice5,
+                      color: AppColors.orSoleil,
+                    ),
                     label: const Text(
                       'Lancer la roulette',
                       style: TextStyle(fontWeight: FontWeight.w800),
@@ -339,7 +365,10 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.tealTeranga,
                   ),
-                  icon: const Icon(Icons.person_add_rounded, color: Colors.white),
+                  icon: const Icon(
+                    LucideIcons.userPlus,
+                    color: AppColors.white,
+                  ),
                 ),
               ],
             ),
@@ -401,8 +430,8 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             color: selected
-                ? (isDarkMode ? AppColors.tealTeranga : Colors.white)
-                : Colors.transparent,
+                ? (isDarkMode ? AppColors.tealTeranga : AppColors.white)
+                : AppColors.transparent,
             borderRadius: BorderRadius.circular(AppSizes.radiusS),
           ),
           child: Row(
@@ -420,7 +449,7 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
                   fontWeight: FontWeight.w700,
                   fontSize: AppSizes.fontSmall,
                   color: selected
-                      ? (isDarkMode ? Colors.white : AppColors.textDark)
+                      ? (isDarkMode ? AppColors.white : AppColors.textDark)
                       : AppColors.textMuted,
                 ),
               ),
@@ -431,12 +460,3 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
     );
   }
 }
-
-
-
-
-
-
-
-
-

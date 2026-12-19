@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'theme/app_theme.dart';
 import 'providers/tontine_provider.dart';
 import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
 
 void main() {
   runApp(
@@ -18,15 +20,22 @@ class SamaNattApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = context.watch<TontineProvider>().isDarkMode;
+    final provider = context.watch<TontineProvider>();
+    final user = provider.utilisateurConnecte;
 
     return MaterialApp(
       title: 'SamaNatt',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
-      home: const HomeScreen(),
+      themeMode: provider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      routes: {
+        '/login': (_) => const LoginScreen(),
+        '/home': (_) => const HomeScreen(),
+      },
+      home: user == null
+          ? const LoginScreen()
+          : const HomeScreen(),
     );
   }
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../models/cotisation.dart';
 import '../providers/tontine_provider.dart';
 import '../theme/app_colors.dart';
@@ -16,24 +18,6 @@ class CotisationTile extends StatelessWidget {
     required this.onStatutChanged,
   });
 
-  static const List<Color> _avatarBgColors = [
-    Color(0xFFE2F1EC),
-    Color(0xFFFEF3D6),
-    Color(0xFFFCE7E4),
-    Color(0xFFE3EEF9),
-    Color(0xFFEDE7F6),
-    Color(0xFFE8F5E9),
-  ];
-
-  static const List<Color> _avatarTextColors = [
-    AppColors.tealTeranga,
-    Color(0xFFB4781A),
-    AppColors.terreCuite,
-    Color(0xFF2563EB),
-    Color(0xFF6D28D9),
-    AppColors.success,
-  ];
-
   String _getInitiales(String nomComplet) {
     final parts = nomComplet.trim().split(RegExp(r'\s+'));
     if (parts.isEmpty || parts.first.isEmpty) return '?';
@@ -44,8 +28,10 @@ class CotisationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String statut = cotisation.statutCotisation;
-    final Color avatarBg = _avatarBgColors[index % _avatarBgColors.length];
-    final Color avatarFg = _avatarTextColors[index % _avatarTextColors.length];
+    final Color avatarBg =
+        AppColors.avatarBgColors[index % AppColors.avatarBgColors.length];
+    final Color avatarFg =
+        AppColors.avatarTextColors[index % AppColors.avatarTextColors.length];
 
     Color badgeBg;
     Color badgeFg;
@@ -56,20 +42,20 @@ class CotisationTile extends StatelessWidget {
       case 'PAYE':
         badgeBg = AppColors.successBg;
         badgeFg = AppColors.success;
-        badgeIcon = Icons.check_rounded;
+        badgeIcon = LucideIcons.check;
         badgeLabel = 'Payé';
         break;
       case 'EN_RETARD':
         badgeBg = AppColors.terreCuiteBg;
         badgeFg = AppColors.terreCuite;
-        badgeIcon = Icons.error_outline_rounded;
+        badgeIcon = LucideIcons.circleAlert;
         badgeLabel = 'En retard';
         break;
       case 'EN_ATTENTE':
       default:
         badgeBg = AppColors.neutralBg;
         badgeFg = AppColors.textMuted;
-        badgeIcon = Icons.access_time_rounded;
+        badgeIcon = LucideIcons.clock;
         badgeLabel = 'En attente';
         break;
     }
@@ -83,7 +69,10 @@ class CotisationTile extends StatelessWidget {
             Container(
               width: AppSizes.avatarSize,
               height: AppSizes.avatarSize,
-              decoration: BoxDecoration(color: avatarBg, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: avatarBg,
+                shape: BoxShape.circle,
+              ),
               alignment: Alignment.center,
               child: Text(
                 _getInitiales(cotisation.participation.nomMembre),
@@ -121,8 +110,14 @@ class CotisationTile extends StatelessWidget {
               onSelected: onStatutChanged,
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'PAYE', child: Text('Marquer Payé')),
-                PopupMenuItem(value: 'EN_ATTENTE', child: Text('Marquer En attente')),
-                PopupMenuItem(value: 'EN_RETARD', child: Text('Marquer En retard')),
+                PopupMenuItem(
+                  value: 'EN_ATTENTE',
+                  child: Text('Marquer En attente'),
+                ),
+                PopupMenuItem(
+                  value: 'EN_RETARD',
+                  child: Text('Marquer En retard'),
+                ),
               ],
               child: Container(
                 padding: const EdgeInsets.symmetric(

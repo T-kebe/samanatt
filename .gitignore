@@ -1,3 +1,8 @@
+# Ignorer tous les fichiers Markdown sauf README.md
+*.md
+!README.md
+
+
 # Miscellaneous
 *.class
 *.log

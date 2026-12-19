@@ -1,8 +1,10 @@
 import '../widgets/ordre_passage_tab.dart';
+
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+
 import '../models/tontine.dart';
-import '../models/participation.dart';
 import '../providers/tontine_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
@@ -24,9 +26,12 @@ class _TontineDetailScreenState extends State<TontineDetailScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.tontine.id != null) {
+    final tontineId = widget.tontine.id;
+    final provider = context.read<TontineProvider>();
+    final utilisateurId = provider.utilisateurConnecte?.id;
+    if (tontineId != null && utilisateurId != null) {
       Future.microtask(
-        () => context.read<TontineProvider>().chargerCotisations(widget.tontine.id!),
+        () => provider.chargerCotisations(tontineId, utilisateurId),
       );
     }
   }
@@ -43,15 +48,22 @@ class _TontineDetailScreenState extends State<TontineDetailScreen> {
     final double cagnotteTotale = provider.calculerCagnotteTour(tontine);
     final cotisations = provider.cotisationsActuelles;
 
-    final int nbPayes = cotisations.where((c) => c.statutCotisation == 'PAYE').length;
-    final int nbAttente = cotisations.where((c) => c.statutCotisation == 'EN_ATTENTE').length;
-    final int nbRetard = cotisations.where((c) => c.statutCotisation == 'EN_RETARD').length;
+    final int nbPayes = cotisations
+        .where((c) => c.statutCotisation == 'PAYE')
+        .length;
+    final int nbAttente = cotisations
+        .where((c) => c.statutCotisation == 'EN_ATTENTE')
+        .length;
+    final int nbRetard = cotisations
+        .where((c) => c.statutCotisation == 'EN_RETARD')
+        .length;
 
     final double montantCollecte = cotisations
         .where((c) => c.statutCotisation == 'PAYE')
         .fold(0.0, (sum, c) => sum + c.montant);
 
-    final bool toutEstPaye = cotisations.isNotEmpty && nbPayes == cotisations.length;
+    final bool toutEstPaye =
+        cotisations.isNotEmpty && nbPayes == cotisations.length;
     final bool estTerminee = tontine.statutTontine == 'TERMINEE';
 
     return Scaffold(
@@ -86,25 +98,33 @@ class _TontineDetailScreenState extends State<TontineDetailScreen> {
                     const Center(
                       child: Padding(
                         padding: EdgeInsets.all(AppSizes.paddingXXL),
-                        child: CircularProgressIndicator(color: AppColors.tealTeranga),
+                        child: CircularProgressIndicator(
+                          color: AppColors.tealTeranga,
+                        ),
                       ),
                     )
                   else
                     ...cotisations.asMap().entries.map(
-                          (entry) => CotisationTile(
-                            cotisation: entry.value,
-                            index: entry.key,
-                            onStatutChanged: (statut) =>
-                                provider.changerStatutCotisation(entry.value, statut),
-                          ),
-                        ),
+                      (entry) => CotisationTile(
+                        cotisation: entry.value,
+                        index: entry.key,
+                        onStatutChanged: (statut) => provider
+                            .changerStatutCotisation(entry.value, statut),
+                      ),
+                    ),
                 ] else
                   OrdrePassageTab(tontine: tontine),
-
               ],
             ),
           ),
-          if (!estTerminee) _buildCloturerButton(provider, tontine, toutEstPaye, nbPayes, cotisations.length),
+          if (!estTerminee)
+            _buildCloturerButton(
+              provider,
+              tontine,
+              toutEstPaye,
+              nbPayes,
+              cotisations.length,
+            ),
         ],
       ),
     );
@@ -135,8 +155,8 @@ class _TontineDetailScreenState extends State<TontineDetailScreen> {
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             color: isSelected
-                ? (isDarkMode ? AppColors.tealTeranga : Colors.white)
-                : Colors.transparent,
+                ? (isDarkMode ? AppColors.tealTeranga : AppColors.white)
+                : AppColors.transparent,
             borderRadius: BorderRadius.circular(AppSizes.radiusS),
           ),
           alignment: Alignment.center,
@@ -146,7 +166,7 @@ class _TontineDetailScreenState extends State<TontineDetailScreen> {
               fontWeight: FontWeight.w700,
               fontSize: AppSizes.fontSmall,
               color: isSelected
-                  ? (isDarkMode ? Colors.white : AppColors.textDark)
+                  ? (isDarkMode ? AppColors.white : AppColors.textDark)
                   : AppColors.textMuted,
             ),
           ),
@@ -158,7 +178,10 @@ class _TontineDetailScreenState extends State<TontineDetailScreen> {
   Widget _buildStatusCounters(int payes, int attente, int retard) {
     return Row(
       children: [
-        _buildDotCounter(AppColors.success, '$payes payé${payes > 1 ? 's' : ''}'),
+        _buildDotCounter(
+          AppColors.success,
+          '$payes payé${payes > 1 ? 's' : ''}',
+        ),
         const SizedBox(width: AppSizes.paddingM),
         _buildDotCounter(AppColors.textMuted, '$attente en attente'),
         const SizedBox(width: AppSizes.paddingM),
@@ -186,7 +209,6 @@ class _TontineDetailScreenState extends State<TontineDetailScreen> {
       ],
     );
   }
-
 
   Widget _buildCloturerButton(
     TontineProvider provider,
@@ -217,21 +239,22 @@ class _TontineDetailScreenState extends State<TontineDetailScreen> {
                 : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.tealTeranga,
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.white,
               disabledBackgroundColor: AppColors.segmentInactive,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppSizes.radiusL),
               ),
             ),
-            icon: const Icon(Icons.check_circle_outline_rounded),
+            icon: const Icon(LucideIcons.check),
             label: Text(
               toutEstPaye
                   ? 'Clôturer le tour et passer au suivant'
-                  : 'En attente de toutes les cotisations ($nbPayes/$total)',style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                ),
-                ),
+                  : 'En attente de toutes les cotisations ($nbPayes/$total)',
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-        );
-    }
+          ),
+        ),
+      ),
+    );
+  }
 }

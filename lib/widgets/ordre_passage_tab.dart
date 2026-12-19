@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+
 import '../models/tontine.dart';
 import '../models/participation.dart';
 import '../providers/tontine_provider.dart';
@@ -27,11 +29,16 @@ class OrdrePassageTab extends StatelessWidget {
 
     if (resultat != null && resultat.isNotEmpty && resultat.first.id != null) {
       final gagnant = resultat.first;
-      final ok = await provider.definirBeneficiaireActuel(tontine.id!, gagnant.id!);
+      final ok = await provider.definirBeneficiaireActuel(
+        tontine.id!,
+        gagnant.id!,
+      );
       if (ok && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${gagnant.nomMembre} désigné(e) par tirage au sort !'),
+            content: Text(
+              '${gagnant.nomMembre} désigné(e) par tirage au sort !',
+            ),
             backgroundColor: AppColors.tealTeranga,
           ),
         );
@@ -46,7 +53,10 @@ class OrdrePassageTab extends StatelessWidget {
   ) async {
     if (tontine.id == null || membre.id == null) return;
 
-    final ok = await provider.definirBeneficiaireActuel(tontine.id!, membre.id!);
+    final ok = await provider.definirBeneficiaireActuel(
+      tontine.id!,
+      membre.id!,
+    );
     if (ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -77,7 +87,8 @@ class OrdrePassageTab extends StatelessWidget {
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () => _tirerBeneficiaireRoulette(context, provider, eligibles),
+                onPressed: () =>
+                    _tirerBeneficiaireRoulette(context, provider, eligibles),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.orSoleilBg,
                   foregroundColor: AppColors.textDark,
@@ -87,7 +98,10 @@ class OrdrePassageTab extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppSizes.radiusM),
                   ),
                 ),
-                icon: const Icon(Icons.casino_rounded, color: AppColors.orSoleil),
+                icon: const Icon(
+                  LucideIcons.dice5,
+                  color: AppColors.orSoleil,
+                ),
                 label: const Text(
                   'Tirer au sort le bénéficiaire du tour',
                   style: TextStyle(fontWeight: FontWeight.w800),
@@ -96,8 +110,10 @@ class OrdrePassageTab extends StatelessWidget {
             ),
           ),
         ...sorted.map((p) {
-          final bool isActuel = p.ordrePassage == tontine.tourActuel && !estTerminee;
-          final bool peutPasserUrgence = !estTerminee && !isActuel && !p.aDejaEncaisse;
+          final bool isActuel =
+              p.ordrePassage == tontine.tourActuel && !estTerminee;
+          final bool peutPasserUrgence =
+              !estTerminee && !isActuel && !p.aDejaEncaisse;
 
           return Card(
             margin: const EdgeInsets.only(bottom: AppSizes.paddingS),
@@ -105,14 +121,18 @@ class OrdrePassageTab extends StatelessWidget {
               leading: CircleAvatar(
                 backgroundColor: isActuel
                     ? AppColors.orSoleil
-                    : (p.aDejaEncaisse ? AppColors.successBg : AppColors.neutralBg),
+                    : (p.aDejaEncaisse
+                          ? AppColors.successBg
+                          : AppColors.neutralBg),
                 child: Text(
                   '${p.ordrePassage}',
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: isActuel
                         ? AppColors.textDark
-                        : (p.aDejaEncaisse ? AppColors.success : AppColors.textMuted),
+                        : (p.aDejaEncaisse
+                              ? AppColors.success
+                              : AppColors.textMuted),
                   ),
                 ),
               ),
@@ -127,9 +147,15 @@ class OrdrePassageTab extends StatelessWidget {
                       style: TextButton.styleFrom(
                         backgroundColor: AppColors.terreCuiteBg,
                         foregroundColor: AppColors.terreCuite,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                       ),
-                      icon: const Icon(Icons.priority_high_rounded, size: 16),
+                      icon: const Icon(
+                        LucideIcons.triangleAlert,
+                        size: AppSizes.iconS,
+                      ),
                       label: const Text(
                         'Urgence',
                         style: TextStyle(
@@ -146,8 +172,12 @@ class OrdrePassageTab extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: isActuel
                             ? AppColors.orSoleilBg
-                            : (p.aDejaEncaisse ? AppColors.successBg : AppColors.neutralBg),
-                        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+                            : (p.aDejaEncaisse
+                                  ? AppColors.successBg
+                                  : AppColors.neutralBg),
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusPill,
+                        ),
                       ),
                       child: Text(
                         isActuel
@@ -158,7 +188,9 @@ class OrdrePassageTab extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                           color: isActuel
                               ? AppColors.textDark
-                              : (p.aDejaEncaisse ? AppColors.success : AppColors.textMuted),
+                              : (p.aDejaEncaisse
+                                    ? AppColors.success
+                                    : AppColors.textMuted),
                         ),
                       ),
                     ),

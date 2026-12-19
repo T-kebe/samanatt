@@ -1,25 +1,20 @@
 import 'create_tontine_screen.dart';
 import 'tontine_detail_screen.dart';
+
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+
 import '../models/tontine.dart';
 import '../providers/tontine_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
+import '../widgets/home/cagnotte_hero_card.dart';
+import '../widgets/home/home_header.dart';
+import 'profile_screen.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
-
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() => context.read<TontineProvider>().chargerTontines());
-  }
 
   String _formatFrequence(String frequence) {
     switch (frequence) {
@@ -36,100 +31,37 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TontineProvider>();
-    final tontinesEnCours =
-        provider.tontines.where((t) => t.statutTontine == 'EN_COURS').toList();
+    final currentUser = provider.utilisateurConnecte;
+    final utilisateurId = currentUser?.id;
+    if (currentUser == null || utilisateurId == null) {
+      return const Scaffold(
+        body: Center(
+          child: Text('Session expirée. Veuillez vous reconnecter.'),
+        ),
+      );
+    }
+
+    final tontinesEnCours = provider.tontines
+        .where((t) => t.statutTontine == 'EN_COURS')
+        .toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            Container(
-              width: AppSizes.logoBoxSize,
-              height: AppSizes.logoBoxSize,
-              decoration: BoxDecoration(
-                color: AppColors.tealTeranga,
-                borderRadius: BorderRadius.circular(AppSizes.radiusM),
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Positioned(
-                    left: AppSizes.paddingS,
-                    child: Container(
-                      width: AppSizes.logoCircleSize,
-                      height: AppSizes.logoCircleSize,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2.2),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: AppSizes.paddingS,
-                    child: Container(
-                      width: AppSizes.logoCircleSize,
-                      height: AppSizes.logoCircleSize,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.orSoleil,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSizes.paddingM),
-            RichText(
-              text: TextSpan(
-                style: const TextStyle(
-                  fontSize: AppSizes.fontAppBar,
-                  fontWeight: FontWeight.w800,
-                ),
-                children: [
-                  TextSpan(
-                    text: 'Sama',
-                    style: TextStyle(
-                      color: provider.isDarkMode ? Colors.white : AppColors.textDark,
-                    ),
-                  ),
-                  const TextSpan(
-                    text: 'Natt',
-                    style: TextStyle(color: AppColors.orSoleil),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          Container(
-            margin: const EdgeInsets.only(right: AppSizes.paddingM),
-            decoration: BoxDecoration(
-              color: provider.isDarkMode ? AppColors.darkCard : AppColors.cardLight,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: provider.isDarkMode ? Colors.white12 : AppColors.borderLight,
-              ),
-            ),
-            child: IconButton(
-              onPressed: provider.toggleTheme,
-              icon: Icon(
-                provider.isDarkMode ? Icons.light_mode_rounded : Icons.nightlight_round,
-                size: AppSizes.iconM,
-              ),
-            ),
-          ),
-        ],
+      appBar: HomeHeader(
+        userName: currentUser.nomComplet,
+        isDarkMode: provider.isDarkMode,
+        onToggleTheme: provider.toggleTheme,
+        onLogout: () => _logout(context),
+        onProfileTap: () => _openProfile(context),
       ),
-      body: _buildBody(provider, tontinesEnCours),
+      body: _buildBody(context, provider, tontinesEnCours, utilisateurId),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const CreateTontineScreen()),
-            );
+          );
         },
-        icon: const Icon(Icons.add_rounded, fontWeight: FontWeight.bold),
+        icon: const Icon(LucideIcons.plus, fontWeight: FontWeight.bold),
         label: const Text(
           'Nouvelle Tontine',
           style: TextStyle(fontWeight: FontWeight.w800),
@@ -138,7 +70,23 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildBody(TontineProvider provider, List<Tontine> tontinesEnCours) {
+  void _logout(BuildContext context) {
+    final navigator = Navigator.of(context);
+    context.read<TontineProvider>().logout();
+    navigator.pushNamedAndRemoveUntil('/login', (route) => false);
+  }
+
+  void _openProfile(BuildContext context) {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    TontineProvider provider,
+    List<Tontine> tontinesEnCours,
+    int utilisateurId,
+  ) {
     if (provider.isLoading) {
       return const Center(
         child: CircularProgressIndicator(color: AppColors.tealTeranga),
@@ -153,7 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(
-                Icons.cloud_off_rounded,
+                LucideIcons.cloudOff,
                 size: 48,
                 color: AppColors.terreCuite,
               ),
@@ -168,10 +116,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: AppSizes.paddingL),
               ElevatedButton(
-                onPressed: provider.chargerTontines,
+                onPressed: () => provider.chargerTontines(utilisateurId),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.tealTeranga,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.white,
                 ),
                 child: const Text('Réessayer'),
               ),
@@ -183,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return RefreshIndicator(
       color: AppColors.tealTeranga,
-      onRefresh: provider.chargerTontines,
+      onRefresh: () => provider.chargerTontines(utilisateurId),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSizes.paddingL,
@@ -192,73 +140,11 @@ class _HomeScreenState extends State<HomeScreen> {
           90,
         ),
         children: [
-          Container(
-            padding: const EdgeInsets.all(AppSizes.paddingXL),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.tealProfond, AppColors.tealTeranga],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(AppSizes.radiusBanner),
+          CagnotteHeroCard(
+            formattedAmount: TontineProvider.formatMontant(
+              provider.cagnotteGlobaleActive,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'CAGNOTTE GLOBALE ACTIVE',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: AppSizes.fontCaption,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-                const SizedBox(height: AppSizes.paddingXS),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      TontineProvider.formatMontant(provider.cagnotteGlobaleActive),
-                      style: const TextStyle(
-                        color: AppColors.orSoleil,
-                        fontSize: AppSizes.fontHeroAmount,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(width: AppSizes.paddingS),
-                    const Text(
-                      'FCFA',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: AppSizes.fontBody,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSizes.paddingM),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSizes.paddingM,
-                    vertical: AppSizes.paddingS,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.14),
-                    borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-                  ),
-                  child: Text(
-                    '${tontinesEnCours.length} tontine${tontinesEnCours.length > 1 ? 's' : ''} active${tontinesEnCours.length > 1 ? 's' : ''}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: AppSizes.fontSmall,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            activeTontineCount: tontinesEnCours.length,
           ),
 
           const SizedBox(height: AppSizes.paddingXL),
@@ -293,11 +179,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     color: AppColors.textMuted,
                     fontSize: AppSizes.fontBody,
-                                ),
-                            ),
-                        ),
-                    )
-                    else
+                  ),
+                ),
+              ),
+            )
+          else
             ...provider.tontines.map(
               (tontine) => _buildTontineCard(context, provider, tontine),
             ),
@@ -351,21 +237,27 @@ class _HomeScreenState extends State<HomeScreen> {
                       vertical: AppSizes.paddingXS,
                     ),
                     decoration: BoxDecoration(
-                      color: estTerminee ? AppColors.neutralBg : AppColors.successBg,
+                      color: estTerminee
+                          ? AppColors.neutralBg
+                          : AppColors.successBg,
                       borderRadius: BorderRadius.circular(AppSizes.radiusPill),
                     ),
                     child: Row(
                       children: [
                         Icon(
-                          estTerminee ? Icons.flag_rounded : Icons.check_rounded,
+                          estTerminee ? LucideIcons.flag : LucideIcons.check,
                           size: AppSizes.iconS,
-                          color: estTerminee ? AppColors.textMuted : AppColors.success,
+                          color: estTerminee
+                              ? AppColors.textMuted
+                              : AppColors.success,
                         ),
                         const SizedBox(width: AppSizes.paddingXS),
                         Text(
                           estTerminee ? 'Terminée' : 'En cours',
                           style: TextStyle(
-                            color: estTerminee ? AppColors.textMuted : AppColors.success,
+                            color: estTerminee
+                                ? AppColors.textMuted
+                                : AppColors.success,
                             fontWeight: FontWeight.bold,
                             fontSize: AppSizes.fontSmall,
                           ),
@@ -435,7 +327,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Row(
                         children: [
                           const Icon(
-                            Icons.workspace_premium_rounded,
+                            LucideIcons.award,
                             color: AppColors.orSoleil,
                             size: AppSizes.iconM,
                           ),
@@ -460,18 +352,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     Expanded(
                       child: Row(
                         children: List.generate(totalTours, (i) {
-                          final bool isCompleted = (i + 1) <= tontine.tourActuel;
+                          final bool isCompleted =
+                              (i + 1) <= tontine.tourActuel;
                           return Expanded(
                             child: Container(
                               height: AppSizes.progressSegmentHeight,
                               margin: EdgeInsets.only(
-                                right: i == totalTours - 1 ? 0 : AppSizes.paddingXS,
+                                right: i == totalTours - 1
+                                    ? 0
+                                    : AppSizes.paddingXS,
                               ),
                               decoration: BoxDecoration(
                                 color: isCompleted
                                     ? AppColors.tealTeranga
                                     : AppColors.segmentInactive,
-                                borderRadius: BorderRadius.circular(AppSizes.radiusS),
+                                borderRadius: BorderRadius.circular(
+                                  AppSizes.radiusS,
+                                ),
                               ),
                             ),
                           );
@@ -495,4 +392,3 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-

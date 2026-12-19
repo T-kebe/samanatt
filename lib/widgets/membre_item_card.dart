@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../models/participation.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
@@ -39,11 +41,13 @@ class MembreItemCard extends StatelessWidget {
         child: Row(
           children: [
             CircleAvatar(
-              backgroundColor: estPremier ? AppColors.orSoleil : AppColors.tealTeranga,
+              backgroundColor: estPremier
+                  ? AppColors.orSoleil
+                  : AppColors.tealTeranga,
               child: Text(
                 '${participation.ordrePassage}',
                 style: TextStyle(
-                  color: estPremier ? AppColors.textDark : Colors.white,
+                  color: estPremier ? AppColors.textDark : AppColors.white,
                   fontWeight: FontWeight.w800,
                   fontSize: AppSizes.fontBody,
                 ),
@@ -74,7 +78,9 @@ class MembreItemCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.terreCuiteBg,
-                            borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+                            borderRadius: BorderRadius.circular(
+                              AppSizes.radiusPill,
+                            ),
                           ),
                           child: const Text(
                             'Urgence',
@@ -105,24 +111,30 @@ class MembreItemCard extends StatelessWidget {
                   tooltip: 'Passer en 1er (Urgence)',
                   onPressed: onSetUrgence,
                   icon: const Icon(
-                    Icons.priority_high_rounded,
+                    LucideIcons.triangleAlert,
                     color: AppColors.terreCuite,
                     size: AppSizes.iconM,
                   ),
                 ),
               IconButton(
                 onPressed: canMoveUp ? onMoveUp : null,
-                icon: const Icon(Icons.keyboard_arrow_up_rounded, size: 22),
+                icon: const Icon(
+                  LucideIcons.chevronUp,
+                  size: AppSizes.iconL,
+                ),
               ),
               IconButton(
                 onPressed: canMoveDown ? onMoveDown : null,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 22),
+                icon: const Icon(
+                  LucideIcons.chevronDown,
+                  size: AppSizes.iconL,
+                ),
               ),
             ],
             IconButton(
               onPressed: onDelete,
               icon: const Icon(
-                Icons.delete_outline_rounded,
+                LucideIcons.trash2,
                 color: AppColors.terreCuite,
                 size: AppSizes.iconM,
               ),

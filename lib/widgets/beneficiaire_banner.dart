@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../models/tontine.dart';
 import '../models/participation.dart';
 import '../providers/tontine_provider.dart';
@@ -28,8 +30,9 @@ class BeneficiaireBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double ratio =
-        cagnotteTotale > 0 ? (montantCollecte / cagnotteTotale).clamp(0.0, 1.0) : 0.0;
+    final double ratio = cagnotteTotale > 0
+        ? (montantCollecte / cagnotteTotale).clamp(0.0, 1.0)
+        : 0.0;
     final int pourcentage = (ratio * 100).round();
 
     return Container(
@@ -48,7 +51,7 @@ class BeneficiaireBanner extends StatelessWidget {
           Text(
             'BÉNÉFICIAIRE DU TOUR ${tontine.tourActuel} / ${tontine.participations.length}',
             style: const TextStyle(
-              color: Colors.white70,
+              color: AppColors.white70,
               fontSize: AppSizes.fontCaption,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.0,
@@ -82,7 +85,7 @@ class BeneficiaireBanner extends StatelessWidget {
                     Row(
                       children: [
                         const Icon(
-                          Icons.workspace_premium_rounded,
+                          LucideIcons.award,
                           color: AppColors.orSoleil,
                           size: AppSizes.iconM,
                         ),
@@ -91,7 +94,7 @@ class BeneficiaireBanner extends StatelessWidget {
                           child: Text(
                             beneficiaire?.nomMembre ?? 'Non défini',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AppColors.white,
                               fontSize: AppSizes.fontTitle,
                               fontWeight: FontWeight.w800,
                             ),
@@ -103,7 +106,7 @@ class BeneficiaireBanner extends StatelessWidget {
                     Text(
                       'Reçoit ${TontineProvider.formatMontant(cagnotteTotale)} FCFA',
                       style: const TextStyle(
-                        color: Colors.white70,
+                        color: AppColors.white70,
                         fontSize: AppSizes.fontSmall,
                       ),
                     ),
@@ -127,7 +130,7 @@ class BeneficiaireBanner extends StatelessWidget {
               Text(
                 'sur ${TontineProvider.formatMontant(cagnotteTotale)} • $pourcentage %',
                 style: const TextStyle(
-                  color: Colors.white70,
+                  color: AppColors.white70,
                   fontSize: AppSizes.fontCaption,
                 ),
               ),
@@ -139,8 +142,10 @@ class BeneficiaireBanner extends StatelessWidget {
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 7,
-              backgroundColor: Colors.white.withOpacity(0.18),
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.orSoleil),
+              backgroundColor: AppColors.white18,
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                AppColors.orSoleil,
+              ),
             ),
           ),
         ],

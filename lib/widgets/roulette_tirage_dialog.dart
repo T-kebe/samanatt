@@ -1,5 +1,8 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../models/participation.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
@@ -36,13 +39,14 @@ class _RouletteTirageDialogState extends State<RouletteTirageDialog>
     // 6 tours complets + un angle aléatoire
     _angleFinal = (6 * 2 * pi) + (_random.nextDouble() * 2 * pi);
 
-    _animation = Tween<double>(begin: 0, end: _angleFinal).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.completed) {
-          _calculerOrdreFinal();
-        }
-      });
+    _animation =
+        Tween<double>(begin: 0, end: _angleFinal).animate(
+          CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+        )..addStatusListener((status) {
+          if (status == AnimationStatus.completed) {
+            _calculerOrdreFinal();
+          }
+        });
 
     _controller.forward();
   }
@@ -100,7 +104,7 @@ class _RouletteTirageDialogState extends State<RouletteTirageDialog>
 
             // Flèche indicatrice en haut de la roue
             const Icon(
-              Icons.arrow_drop_down_rounded,
+              LucideIcons.chevronDown,
               size: 40,
               color: AppColors.terreCuite,
             ),
@@ -111,7 +115,7 @@ class _RouletteTirageDialogState extends State<RouletteTirageDialog>
               height: 220,
               child: AnimatedBuilder(
                 animation: _animation,
-                builder: (_, __) {
+                builder: (_, _) {
                   return Transform.rotate(
                     angle: _animation.value,
                     child: CustomPaint(
@@ -143,7 +147,9 @@ class _RouletteTirageDialogState extends State<RouletteTirageDialog>
                           style: TextStyle(
                             fontSize: AppSizes.fontCaption,
                             fontWeight: FontWeight.w800,
-                            color: index == 0 ? AppColors.textDark : Colors.white,
+                            color: index == 0
+                                ? AppColors.textDark
+                                : AppColors.white,
                           ),
                         ),
                       ),
@@ -173,7 +179,7 @@ class _RouletteTirageDialogState extends State<RouletteTirageDialog>
                   onPressed: () => Navigator.pop(context, _listeTiree),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.tealTeranga,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppSizes.radiusM),
                     ),
@@ -197,15 +203,6 @@ class _RouePainter extends CustomPainter {
 
   _RouePainter({required this.participants});
 
-  final List<Color> _segmentColors = const [
-    AppColors.tealTeranga,
-    AppColors.orSoleil,
-    AppColors.tealProfond,
-    AppColors.terreCuite,
-    Color(0xFF2B8A78),
-    Color(0xFFD98A2B),
-  ];
-
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
@@ -217,12 +214,13 @@ class _RouePainter extends CustomPainter {
     final paint = Paint()..style = PaintingStyle.fill;
     final borderPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..color = Colors.white
+      ..color = AppColors.white
       ..strokeWidth = 2;
 
     for (int i = 0; i < n; i++) {
       final startAngle = i * sweepAngle;
-      paint.color = _segmentColors[i % _segmentColors.length];
+      paint.color =
+          AppColors.rouletteColors[i % AppColors.rouletteColors.length];
       canvas.drawArc(rect, startAngle, sweepAngle, true, paint);
       canvas.drawArc(rect, startAngle, sweepAngle, true, borderPaint);
 
@@ -236,7 +234,7 @@ class _RouePainter extends CustomPainter {
         text: TextSpan(
           text: participants[i].nomMembre.split(' ').first,
           style: const TextStyle(
-            color: Colors.white,
+            color: AppColors.white,
             fontWeight: FontWeight.w800,
             fontSize: 12,
           ),
@@ -249,7 +247,7 @@ class _RouePainter extends CustomPainter {
     }
 
     // Pastille centrale
-    canvas.drawCircle(center, 16, Paint()..color = Colors.white);
+    canvas.drawCircle(center, 16, Paint()..color = AppColors.white);
   }
 
   @override
