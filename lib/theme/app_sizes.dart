@@ -24,6 +24,11 @@ class AppSizes {
   static const double fontAppBar = 22.0;
   static const double fontHeroAmount = 30.0;
   static const double brandLogoTextHeightFactor = 0.7;
+  static const double splashScaleStart = 0.94;
+  static const double splashScaleEnd = 1.0;
+  static const double splashBrandLogoHeight = 36.0;
+  static const double splashIndicatorSize = 22.0;
+  static const double splashIndicatorStrokeWidth = 2.0;
 
   // Dimensions des composants spécifiques
   static const double logoBoxSize = 38.0;

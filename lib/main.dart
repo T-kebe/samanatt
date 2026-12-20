@@ -5,6 +5,7 @@ import 'theme/app_theme.dart';
 import 'providers/tontine_provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
   runApp(
@@ -21,7 +22,6 @@ class SamaNattApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TontineProvider>();
-    final user = provider.utilisateurConnecte;
 
     return MaterialApp(
       title: 'SamaNatt',
@@ -33,9 +33,7 @@ class SamaNattApp extends StatelessWidget {
         '/login': (_) => const LoginScreen(),
         '/home': (_) => const HomeScreen(),
       },
-      home: user == null
-          ? const LoginScreen()
-          : const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }

@@ -3,11 +3,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../models/participation.dart';
+import '../models/tontine.dart';
 import '../providers/tontine_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
 import '../widgets/membre_item_card.dart';
 import '../widgets/roulette_tirage_dialog.dart';
+import '../widgets/tontine/rythme_cotisations_section.dart';
 
 class CreateTontineScreen extends StatefulWidget {
   const CreateTontineScreen({super.key});
@@ -23,9 +25,21 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
   final _nomMembreCtrl = TextEditingController();
   final _telMembreCtrl = TextEditingController();
 
-  String _frequence = 'MENSUEL';
+  String _frequenceCotisation = 'MENSUELLE';
+  String _jourCotisation = 'Mardi';
+  bool _tirageMensuel = false;
   bool _isManualMode = false; // false = Roulette, true = Manuel / Urgence
   List<Participation> _participations = [];
+
+  int get _nombreSeancesParTour {
+    if (_frequenceCotisation == 'HEBDOMADAIRE') {
+      return _tirageMensuel ? 4 : 1;
+    }
+    if (_frequenceCotisation == 'QUINZAINE') {
+      return _tirageMensuel ? 2 : 1;
+    }
+    return 1;
+  }
 
   @override
   void dispose() {
@@ -129,10 +143,16 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
       return;
     }
 
+    final avecJour =
+        _frequenceCotisation == 'HEBDOMADAIRE' ||
+        _frequenceCotisation == 'QUINZAINE';
     final payload = {
       'nomTontine': _nomTontineCtrl.text.trim(),
       'montantCotisation': double.parse(_montantCtrl.text.trim()),
-      'frequence': _frequence,
+      'frequence': Tontine.frequenceLegacyPourCotisation(_frequenceCotisation),
+      'frequenceCotisation': _frequenceCotisation,
+      'jourCotisation': avecJour ? _jourCotisation : null,
+      'nombreSeancesParTour': _nombreSeancesParTour,
       'utilisateurId': utilisateurId,
       'membres': _participations.map((p) => p.toJson()).toList(),
     };
@@ -161,7 +181,8 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
     final provider = context.watch<TontineProvider>();
     final double montantUnitaire =
         double.tryParse(_montantCtrl.text.trim()) ?? 0;
-    final double cagnotteEstimee = montantUnitaire * _participations.length;
+    final double cagnotteEstimee =
+        montantUnitaire * _nombreSeancesParTour * _participations.length;
 
     return Scaffold(
       appBar: AppBar(
@@ -209,26 +230,19 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
               },
             ),
             const SizedBox(height: AppSizes.paddingM),
-            DropdownButtonFormField<String>(
-              initialValue: _frequence,
-              decoration: InputDecoration(
-                labelText: 'Fréquence des tours',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppSizes.radiusM),
-                ),
-              ),
-              items: const [
-                DropdownMenuItem(
-                  value: 'JOURNALIER',
-                  child: Text('Journalière'),
-                ),
-                DropdownMenuItem(
-                  value: 'HEBDOMADAIRE',
-                  child: Text('Hebdomadaire'),
-                ),
-                DropdownMenuItem(value: 'MENSUEL', child: Text('Mensuelle')),
-              ],
-              onChanged: (val) => setState(() => _frequence = val ?? 'MENSUEL'),
+            RythmeCotisationsSection(
+              frequenceCotisation: _frequenceCotisation,
+              jourCotisation: _jourCotisation,
+              tirageMensuel: _tirageMensuel,
+              isDarkMode: provider.isDarkMode,
+              montantCotisation: montantUnitaire,
+              nombreMembres: _participations.length,
+              onFrequenceChanged: (valeur) =>
+                  setState(() => _frequenceCotisation = valeur),
+              onJourChanged: (valeur) =>
+                  setState(() => _jourCotisation = valeur),
+              onTirageMensuelChanged: (valeur) =>
+                  setState(() => _tirageMensuel = valeur),
             ),
             const SizedBox(height: AppSizes.paddingL),
 
@@ -388,26 +402,37 @@ class _CreateTontineScreenState extends State<CreateTontineScreen> {
               );
             }),
             const SizedBox(height: AppSizes.paddingXL),
-            SizedBox(
-              height: AppSizes.buttonHeight,
-              child: ElevatedButton(
-                onPressed: provider.isLoading ? null : _enregistrerTontine,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.orSoleil,
-                  foregroundColor: AppColors.textDark,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppSizes.radiusL),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom:
+                      AppSizes.paddingM + MediaQuery.of(context).padding.bottom,
+                ),
+                child: SizedBox(
+                  height: AppSizes.buttonHeight,
+                  child: ElevatedButton(
+                    onPressed: provider.isLoading ? null : _enregistrerTontine,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.orSoleil,
+                      foregroundColor: AppColors.textDark,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppSizes.radiusL),
+                      ),
+                    ),
+                    child: provider.isLoading
+                        ? const CircularProgressIndicator(
+                            color: AppColors.textDark,
+                          )
+                        : const Text(
+                            'Créer et lancer la tontine',
+                            style: TextStyle(
+                              fontSize: AppSizes.fontSubtitle,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                   ),
                 ),
-                child: provider.isLoading
-                    ? const CircularProgressIndicator(color: AppColors.textDark)
-                    : const Text(
-                        'Créer et lancer la tontine',
-                        style: TextStyle(
-                          fontSize: AppSizes.fontSubtitle,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
               ),
             ),
           ],

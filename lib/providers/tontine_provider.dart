@@ -36,14 +36,52 @@ class TontineProvider with ChangeNotifier {
   double get cagnotteGlobaleActive {
     return _tontines
         .where((t) => t.statutTontine == 'EN_COURS')
-        .fold(
-          0.0,
-          (sum, t) => sum + (t.montantCotisation * t.participations.length),
-        );
+        .fold(0.0, (sum, t) => sum + calculerCagnotteTour(t));
+  }
+
+  static int nombreSeancesParTourEffectif(Tontine tontine) {
+    return tontine.nombreSeancesParTourEffectif;
   }
 
   double calculerCagnotteTour(Tontine tontine) {
-    return tontine.montantCotisation * tontine.participations.length;
+    return tontine.montantCotisation *
+        tontine.nombreSeancesParTourEffectif *
+        tontine.participations.length;
+  }
+
+  static String libelleRythme(Tontine tontine) {
+    final frequence = Tontine.normaliserFrequenceCotisation(
+      tontine.frequenceCotisation,
+    );
+    final montant = formatMontant(tontine.montantCotisation);
+    final seances = tontine.nombreSeancesParTourEffectif;
+    final jour = tontine.jourCotisation?.trim();
+    final String rythme;
+    switch (frequence) {
+      case 'HEBDOMADAIRE':
+        rythme =
+            '$montant FCFA / sem.${jour != null && jour.isNotEmpty ? ' ($jour)' : ''}';
+      case 'QUINZAINE':
+        rythme =
+            '$montant FCFA / quinzaine${jour != null && jour.isNotEmpty ? ' ($jour)' : ''}';
+      case 'JOURNALIER':
+        rythme = '$montant FCFA / jour';
+      default:
+        rythme = '$montant FCFA / mois';
+    }
+    final bool tirageMensuel =
+        (frequence == 'HEBDOMADAIRE' && seances == 4) ||
+        (frequence == 'QUINZAINE' && seances == 2);
+    if (tirageMensuel) {
+      return '$rythme • Tirage mensuel';
+    }
+    if (seances > 1) {
+      return '$rythme • Tirage tous les $seances cotisations';
+    }
+    if (frequence == 'HEBDOMADAIRE' || frequence == 'QUINZAINE') {
+      return '$rythme • Tirage à chaque cotisation';
+    }
+    return rythme;
   }
 
   Participation? obtenirBeneficiaireActuel(Tontine tontine) {
@@ -307,6 +345,31 @@ class TontineProvider with ChangeNotifier {
     }
   }
 
+  static Map<String, dynamic> normaliserPayloadCreation(
+    Map<String, dynamic> payload,
+  ) {
+    final normalise = Map<String, dynamic>.from(payload);
+    final frequenceCotisation = Tontine.normaliserFrequenceCotisation(
+      (payload['frequenceCotisation'] ?? payload['frequence'])?.toString(),
+    );
+    normalise['frequenceCotisation'] = frequenceCotisation;
+    normalise.putIfAbsent(
+      'frequence',
+      () => Tontine.frequenceLegacyPourCotisation(frequenceCotisation),
+    );
+    final seances = (payload['nombreSeancesParTour'] as num?)?.toInt() ?? 1;
+    normalise['nombreSeancesParTour'] = seances <= 0 ? 1 : seances;
+    final jour = payload['jourCotisation']?.toString().trim();
+    if (frequenceCotisation == 'MENSUELLE') {
+      normalise['jourCotisation'] = null;
+    } else if (jour == null || jour.isEmpty) {
+      normalise['jourCotisation'] = 'Mardi';
+    } else {
+      normalise['jourCotisation'] = jour;
+    }
+    return normalise;
+  }
+
   // Création d'une tontine via POST /api/tontines
   Future<bool> creerTontine(Map<String, dynamic> createTontinePayload) async {
     final utilisateurId = _utilisateurConnecte?.id;
@@ -322,7 +385,7 @@ class TontineProvider with ChangeNotifier {
 
     try {
       await _apiService.createTontine({
-        ...createTontinePayload,
+        ...normaliserPayloadCreation(createTontinePayload),
         'utilisateurId': utilisateurId,
       });
       await chargerTontines(utilisateurId);

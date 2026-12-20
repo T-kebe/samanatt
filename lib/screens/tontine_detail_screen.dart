@@ -10,6 +10,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
 import '../widgets/beneficiaire_banner.dart';
 import '../widgets/cotisation_tile.dart';
+import '../widgets/tontine/tontine_rythme_banner.dart';
 
 class TontineDetailScreen extends StatefulWidget {
   final Tontine tontine;
@@ -87,6 +88,11 @@ class _TontineDetailScreenState extends State<TontineDetailScreen> {
                   beneficiaire: beneficiaire,
                   montantCollecte: montantCollecte,
                   cagnotteTotale: cagnotteTotale,
+                ),
+                const SizedBox(height: AppSizes.paddingM),
+                TontineRythmeBanner(
+                  tontine: tontine,
+                  isDarkMode: provider.isDarkMode,
                 ),
                 const SizedBox(height: AppSizes.paddingL),
                 _buildTabSelector(provider.isDarkMode),

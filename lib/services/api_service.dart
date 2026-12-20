@@ -175,14 +175,25 @@ class ApiService {
     }
   }
 
-  // POST /api/tontines
+  // POST /api/tontines (frequenceCotisation, jourCotisation,
+  // nombreSeancesParTour sont transmis tels quels dans le payload JSON)
   Future<Tontine> createTontine(
     Map<String, dynamic> createTontinePayload,
   ) async {
+    final payload = Map<String, dynamic>.from(createTontinePayload);
+    final frequenceCotisation = Tontine.normaliserFrequenceCotisation(
+      (payload['frequenceCotisation'] ?? payload['frequence'])?.toString(),
+    );
+    payload.putIfAbsent('frequenceCotisation', () => frequenceCotisation);
+    payload.putIfAbsent(
+      'frequence',
+      () => Tontine.frequenceLegacyPourCotisation(frequenceCotisation),
+    );
+    payload.putIfAbsent('nombreSeancesParTour', () => 1);
     final response = await http.post(
       Uri.parse('$baseUrl/tontines'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(createTontinePayload),
+      body: jsonEncode(payload),
     );
     if (response.statusCode == 201 || response.statusCode == 200) {
       return Tontine.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));

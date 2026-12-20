@@ -15,8 +15,29 @@ import 'package:samanatt_mobile/models/utilisateur.dart';
 import 'package:samanatt_mobile/providers/tontine_provider.dart';
 import 'package:samanatt_mobile/theme/app_sizes.dart';
 import 'package:samanatt_mobile/widgets/auth/google_logo_icon.dart';
+import 'package:samanatt_mobile/screens/splash_screen.dart';
+import 'package:samanatt_mobile/widgets/common/samanatt_brand_logo.dart';
 
 void main() {
+  testWidgets('splash displays the brand and opens the login screen', (
+    WidgetTester tester,
+  ) async {
+    final provider = _FakeTontineProvider(autoLogin: false);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<TontineProvider>(
+        create: (_) => provider,
+        child: const SamaNattApp(),
+      ),
+    );
+
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.byType(SamanattBrandLogo), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1800));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bon retour 👋'), findsOneWidget);
+  });
+
   testWidgets('Google login button uses the larger logo and opens HomeScreen', (
     WidgetTester tester,
   ) async {
@@ -24,12 +45,7 @@ void main() {
       autoLogin: false,
       googleLoginSucceeds: true,
     );
-    await tester.pumpWidget(
-      ChangeNotifierProvider<TontineProvider>(
-        create: (_) => provider,
-        child: const SamaNattApp(),
-      ),
-    );
+    await _pumpSamaNattApp(tester, provider);
 
     final logo = tester.widget<GoogleLogoIcon>(find.byType(GoogleLogoIcon));
     expect(logo.size, 26.0);
@@ -49,12 +65,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final provider = _FakeTontineProvider(autoLogin: true);
-    await tester.pumpWidget(
-      ChangeNotifierProvider<TontineProvider>(
-        create: (_) => provider,
-        child: const SamaNattApp(),
-      ),
-    );
+    await _pumpSamaNattApp(tester, provider);
 
     await _submitRegistration(tester);
 
@@ -66,12 +77,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final provider = _FakeTontineProvider(autoLogin: false);
-    await tester.pumpWidget(
-      ChangeNotifierProvider<TontineProvider>(
-        create: (_) => provider,
-        child: const SamaNattApp(),
-      ),
-    );
+    await _pumpSamaNattApp(tester, provider);
 
     await _submitRegistration(tester);
 
@@ -98,12 +104,7 @@ void main() {
         participations: [],
       ),
     );
-    await tester.pumpWidget(
-      ChangeNotifierProvider<TontineProvider>(
-        create: (_) => provider,
-        child: const SamaNattApp(),
-      ),
-    );
+    await _pumpSamaNattApp(tester, provider);
 
     expect(find.text('Bonjour, Awa Ndiaye'), findsOneWidget);
     expect(provider.tontines, hasLength(1));
@@ -134,12 +135,7 @@ void main() {
         participations: [],
       ),
     );
-    await tester.pumpWidget(
-      ChangeNotifierProvider<TontineProvider>(
-        create: (_) => provider,
-        child: const SamaNattApp(),
-      ),
-    );
+    await _pumpSamaNattApp(tester, provider);
 
     await tester.tap(find.byTooltip('Ouvrir mon profil'));
     await tester.pumpAndSettle();
@@ -183,12 +179,7 @@ void main() {
         telephone: 'GOOGLE_ab12cd34ef56',
       ),
     );
-    await tester.pumpWidget(
-      ChangeNotifierProvider<TontineProvider>(
-        create: (_) => provider,
-        child: const SamaNattApp(),
-      ),
-    );
+    await _pumpSamaNattApp(tester, provider);
 
     await tester.tap(find.byTooltip('Ouvrir mon profil'));
     await tester.pumpAndSettle();
@@ -205,6 +196,20 @@ void main() {
     expect(find.text('+221 77 123 45 67'), findsOneWidget);
     expect(find.text('Numéro non renseigné'), findsNothing);
   });
+}
+
+Future<void> _pumpSamaNattApp(
+  WidgetTester tester,
+  TontineProvider provider,
+) async {
+  await tester.pumpWidget(
+    ChangeNotifierProvider<TontineProvider>(
+      create: (_) => provider,
+      child: const SamaNattApp(),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 1800));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _submitRegistration(WidgetTester tester) async {
